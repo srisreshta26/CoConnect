@@ -1,0 +1,29 @@
+[
+  {
+    "id": "suresh",
+    "label": "Suresh: repair shop (Kannada-English)",
+    "messages": [
+      "Naanu ond app beku, customers repair status nodbekku.",
+      "Hubballi",
+      "5000 rinda 15000"
+    ]
+  },
+  {
+    "id": "lakshmi",
+    "label": "Lakshmi: bakery (Kannada script)",
+    "messages": [
+      "ನನ್ನ ಬೇಕರಿಗೆ ಇನ್ಸ್ಟಾಗ್ರಾಂನಲ್ಲಿ ಪ್ರಚಾರ ಬೇಕು. ಹೆಚ್ಚು ಗ್ರಾಹಕರು ಬರಬೇಕು.",
+      "Mysuru",
+      "5000"
+    ],
+    "note": "Town and budget are placeholders; change to match your story."
+  },
+  {
+    "id": "boutique",
+    "label": "Boutique owner (Hindi-English)",
+    "messages": [
+      "Mera chhota boutique hai Belagavi me, photos achhe nahi aate aur customers kam hain.",
+      "budget 4000"
+    ]
+  }
+]

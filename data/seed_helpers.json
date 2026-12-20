@@ -1,0 +1,231 @@
+[
+  {
+    "name": "Divya R",
+    "service": "Web and app developer: simple websites, booking pages and small business tools",
+    "category": "technical",
+    "town": "Hubballi",
+    "price_min": 5000,
+    "price_max": 25000,
+    "languages": [
+      "English",
+      "Kannada"
+    ],
+    "bio": "Freelance developer in Hubballi-Dharwad. Builds simple booking and tracking pages for local shops, with WhatsApp update links. Clear prices, quick delivery.",
+    "portfolio": "https://github.com/divya-demo",
+    "trust": 4.6,
+    "phone": "+91 90000 11001",
+    "verified": 1
+  },
+  {
+    "name": "Imran K",
+    "service": "E-commerce setup (Shopify and WordPress) for small sellers",
+    "category": "technical",
+    "town": "Bengaluru",
+    "price_min": 10000,
+    "price_max": 40000,
+    "languages": [
+      "English",
+      "Hindi",
+      "Urdu"
+    ],
+    "bio": "Sets up online stores, payment links and product catalogues for small sellers.",
+    "portfolio": "https://github.com/imran-demo",
+    "trust": 4.4,
+    "phone": "+91 90000 11002",
+    "verified": 1
+  },
+  {
+    "name": "Meghana S",
+    "service": "Instagram and Facebook promotion for local food businesses",
+    "category": "marketing",
+    "town": "Mysuru",
+    "price_min": 3000,
+    "price_max": 12000,
+    "languages": [
+      "Kannada",
+      "English"
+    ],
+    "bio": "Runs Instagram pages for bakeries, cafes and home chefs in Mysuru. Plans posts, reels and local offers. Reports results monthly.",
+    "portfolio": "https://instagram.com/meghana_demo",
+    "trust": 4.7,
+    "phone": "+91 90000 11003",
+    "verified": 1
+  },
+  {
+    "name": "Rahul P",
+    "service": "Product photography for bakeries, jewellery and handicrafts",
+    "category": "photography",
+    "town": "Mysuru",
+    "price_min": 2000,
+    "price_max": 8000,
+    "languages": [
+      "Kannada",
+      "English",
+      "Hindi"
+    ],
+    "bio": "Photographer who shoots food and handmade products with simple lighting. Delivers edited photos in two days.",
+    "portfolio": "https://rahulphoto.example.com",
+    "trust": 4.5,
+    "phone": "+91 90000 11004",
+    "verified": 1
+  },
+  {
+    "name": "Anita D",
+    "service": "Logo, packaging and poster design",
+    "category": "design",
+    "town": "Belagavi",
+    "price_min": 2000,
+    "price_max": 10000,
+    "languages": [
+      "Marathi",
+      "Kannada",
+      "Hindi",
+      "English"
+    ],
+    "bio": "Designer for small shops: logos, packaging labels, posters and festival offers.",
+    "portfolio": "https://behance.net/anita-demo",
+    "trust": 4.3,
+    "phone": "+91 90000 11005",
+    "verified": 1
+  },
+  {
+    "name": "Kiran V",
+    "service": "Short reels and product videos",
+    "category": "video",
+    "town": "Hubballi",
+    "price_min": 4000,
+    "price_max": 15000,
+    "languages": [
+      "Kannada",
+      "Hindi"
+    ],
+    "bio": "Makes 30-second reels and product videos on a phone and editing suite for local shops.",
+    "portfolio": "https://youtube.com/kiran-demo",
+    "trust": 4.2,
+    "phone": "+91 90000 11006",
+    "verified": 1
+  },
+  {
+    "name": "Sunita Rao",
+    "service": "Content writing and WhatsApp catalogue setup",
+    "category": "content",
+    "town": "Dharwad",
+    "price_min": 1500,
+    "price_max": 6000,
+    "languages": [
+      "Kannada",
+      "Hindi",
+      "English"
+    ],
+    "bio": "Writes product descriptions and sets up WhatsApp Business catalogues for small shops.",
+    "portfolio": "https://sunitawrites.example.com",
+    "trust": 4.1,
+    "phone": "+91 90000 11007",
+    "verified": 1
+  },
+  {
+    "name": "Vikram N",
+    "service": "Google Business Profile and local search help",
+    "category": "marketing",
+    "town": "Mangaluru",
+    "price_min": 3000,
+    "price_max": 10000,
+    "languages": [
+      "Kannada",
+      "English"
+    ],
+    "bio": "Helps shops appear on Google Maps and local search, with reviews and photos set up.",
+    "portfolio": "https://vikram-demo.example.com",
+    "trust": 4.0,
+    "phone": "+91 90000 11008",
+    "verified": 1
+  },
+  {
+    "name": "Pixel Pe (small agency)",
+    "service": "Full branding and social media agency",
+    "category": "marketing",
+    "town": "Bengaluru",
+    "price_min": 15000,
+    "price_max": 60000,
+    "languages": [
+      "English",
+      "Hindi",
+      "Kannada"
+    ],
+    "bio": "Four-person agency doing branding, ads and social media for growing businesses.",
+    "portfolio": "https://pixelpe.example.com",
+    "trust": 4.5,
+    "phone": "+91 90000 11009",
+    "verified": 1
+  },
+  {
+    "name": "Farhan A",
+    "service": "WhatsApp Business automation and simple chatbots",
+    "category": "technical",
+    "town": "Hubballi",
+    "price_min": 6000,
+    "price_max": 20000,
+    "languages": [
+      "Hindi",
+      "Urdu",
+      "Kannada",
+      "English"
+    ],
+    "bio": "Sets up WhatsApp Business auto-replies, order forms and status messages for small shops.",
+    "portfolio": "https://github.com/farhan-demo",
+    "trust": 4.4,
+    "phone": "+91 90000 11010",
+    "verified": 1
+  },
+  {
+    "name": "Deepa T",
+    "service": "Bookkeeping and GST filing for small shops",
+    "category": "finance",
+    "town": "Dharwad",
+    "price_min": 2000,
+    "price_max": 8000,
+    "languages": [
+      "Kannada",
+      "English"
+    ],
+    "bio": "Accountant who keeps simple books and files GST returns for small traders.",
+    "portfolio": "https://deepa-demo.example.com",
+    "trust": 4.2,
+    "phone": "+91 90000 11011",
+    "verified": 1
+  },
+  {
+    "name": "Priya M",
+    "service": "Social media posts and design in Tamil and English",
+    "category": "marketing",
+    "town": "Chennai",
+    "price_min": 3000,
+    "price_max": 12000,
+    "languages": [
+      "Tamil",
+      "English"
+    ],
+    "bio": "Creates Instagram posts and festival designs for small businesses in Chennai.",
+    "portfolio": "https://instagram.com/priya_demo",
+    "trust": 4.3,
+    "phone": "+91 90000 11012",
+    "verified": 1
+  },
+  {
+    "name": "Dharwad Women Artisans Collective (local organisation)",
+    "service": "Exhibition stalls and selling support for handmade products",
+    "category": "other",
+    "town": "Dharwad",
+    "price_min": 500,
+    "price_max": 5000,
+    "languages": [
+      "Kannada",
+      "Hindi"
+    ],
+    "bio": "Local collective that arranges stalls at fairs and helps artisans reach new customers.",
+    "portfolio": "https://dwac-demo.example.org",
+    "trust": 4.6,
+    "phone": "+91 90000 11013",
+    "verified": 1
+  }
+]
