@@ -134,3 +134,12 @@ def helper_inbox(helper_id):
 def contacts_unlocked(m):
     """The double yes: contacts are only shared when BOTH sides agreed."""
     return m["ent_status"] == "agree" and m["helper_status"] == "agree"
+
+
+def badge_level(h):
+    """Basic, Checked or Trusted, worked out from verified and trust."""
+    if not h.get("verified"):
+        return "Basic"
+    if float(h.get("trust") or 0) >= 4.5:
+        return "Trusted"
+    return "Checked"
