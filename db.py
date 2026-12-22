@@ -174,3 +174,15 @@ def reveal_contacts(match_id):
     req = get_request(m["request_id"])
     return {"helper_name": helper["name"], "helper_phone": helper["phone"],
             "entrepreneur_name": req["name"], "entrepreneur_phone": req["phone"]}
+
+def expire_stale_matches(hours=24):
+    """If a helper has not replied within `hours`, mark the match 'expired'.
+    The app then offers the next match. Returns how many were expired."""
+    cutoff = time.time() - hours * 3600
+    with conn() as c:
+        cur = c.execute(
+            """UPDATE matches SET helper_status='expired'
+               WHERE ent_status='agree' AND helper_status='none'
+               AND request_id IN (SELECT id FROM requests WHERE created_at < ?)""",
+            (cutoff,))
+        return cur.rowcount
