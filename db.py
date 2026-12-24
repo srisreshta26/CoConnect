@@ -134,3 +134,55 @@ def helper_inbox(helper_id):
 def contacts_unlocked(m):
     """The double yes: contacts are only shared when BOTH sides agreed."""
     return m["ent_status"] == "agree" and m["helper_status"] == "agree"
+
+
+def badge_level(h):
+    """Basic, Checked or Trusted, worked out from verified and trust."""
+    if not h.get("verified"):
+        return "Basic"
+    if float(h.get("trust") or 0) >= 4.5:
+        return "Trusted"
+    return "Checked"
+
+def _ensure_chosen_column():
+    """Adds the 'chosen' column to matches if it is missing (safe to run many times)."""
+    with conn() as c:
+        cols = [r["name"] for r in c.execute("PRAGMA table_info(matches)")]
+        if "chosen" not in cols:
+            c.execute("ALTER TABLE matches ADD COLUMN chosen INTEGER DEFAULT 0")
+
+def choose_helper(request_id, match_id):
+    """The entrepreneur picks ONE helper who agreed. Returns True if it worked."""
+    _ensure_chosen_column()
+    with conn() as c:
+        m = c.execute("SELECT * FROM matches WHERE id=? AND request_id=?",
+                      (match_id, request_id)).fetchone()
+        if not m or not contacts_unlocked(dict(m)):
+            return False
+        c.execute("UPDATE matches SET chosen=0 WHERE request_id=?", (request_id,))
+        c.execute("UPDATE matches SET chosen=1 WHERE id=?", (match_id,))
+    return True
+
+def reveal_contacts(match_id):
+    """Contacts come out only if both sides agreed AND this helper was chosen."""
+    _ensure_chosen_column()
+    with conn() as c:
+        m = c.execute("SELECT * FROM matches WHERE id=?", (match_id,)).fetchone()
+    if not m or not m["chosen"] or not contacts_unlocked(dict(m)):
+        return None
+    helper = get_helper(m["helper_id"])
+    req = get_request(m["request_id"])
+    return {"helper_name": helper["name"], "helper_phone": helper["phone"],
+            "entrepreneur_name": req["name"], "entrepreneur_phone": req["phone"]}
+
+def expire_stale_matches(hours=24):
+    """If a helper has not replied within `hours`, mark the match 'expired'.
+    The app then offers the next match. Returns how many were expired."""
+    cutoff = time.time() - hours * 3600
+    with conn() as c:
+        cur = c.execute(
+            """UPDATE matches SET helper_status='expired'
+               WHERE ent_status='agree' AND helper_status='none'
+               AND request_id IN (SELECT id FROM requests WHERE created_at < ?)""",
+            (cutoff,))
+        return cur.rowcount
