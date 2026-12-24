@@ -65,32 +65,80 @@ with tab_ent:
     if S.state.get("real_need") and S.state.get("ready"):
         st.success(f"💡 What we think you really need: {S.state['real_need']}")
 
+    
     if S.request_id:
+        # Expire unanswered requests after 24 hours
+        db.expire_stale_matches()
+
+        all_matches = db.matches_for_request(S.request_id)
+
+        # Check whether one helper has already been selected
+        chosen_match_id = next(
+            (m["id"] for m in all_matches if db.reveal_contacts(m["id"])),
+            None
+        )
+
         st.subheader("Suggested helpers")
+
         for m in db.visible_matches(S.request_id):
             with st.container(border=True):
                 badge = "✅ Checked" if m["verified"] else "⏳ Not yet checked"
-                st.markdown(f"**{m['helper_name']}**  ·  {badge}  ·  ₹{m['price_min']:,}-{m['price_max']:,}  ·  {m['town']}")
+
+                st.markdown(
+                    f"**{m['helper_name']}** · {badge} · "
+                    f"₹{m['price_min']:,}-{m['price_max']:,} · {m['town']}"
+                )
                 st.write(m["reason"])
+
                 unlocked = db.contacts_unlocked(m)
+                contact_info = db.reveal_contacts(m["id"])
+
                 if m["helper_status"] == "reject":
                     st.error("They can't take this on. Here is the next suggestion below.")
+
                 elif m["helper_status"] == "expired":
                     st.warning("No reply in 24 hours. Moving on to the next match.")
-                elif unlocked:
-                    st.success(f"🤝 Double yes! Call {m['helper_name']}: {m['helper_phone']}  ·  {m['portfolio']}")
+
+                elif contact_info:
+                    st.success(
+                        f"🤝 Selected helper: {contact_info['helper_name']} · "
+                        f"Phone: {contact_info['helper_phone']}"
+                    )
+
                     if st.button("🚩 Report a problem", key=f"rep{m['id']}"):
-                        db.report(m["id"]); st.toast("Reported. Thank you.")
+                        db.report(m["id"])
+                        st.toast("Reported. Thank you.")
+
+                elif unlocked:
+                    st.success("Both sides agreed!")
+
+                    if chosen_match_id is None:
+                        if st.button("Choose this helper", key=f"choose{m['id']}", type="primary"):
+                            if db.choose_helper(S.request_id, m["id"]):
+                                st.toast("Helper selected!")
+                            else:
+                                st.error("Could not select this helper.")
+                            st.rerun()
+                    else:
+                        st.info("Another helper has already been selected.")
+
                 elif m["ent_status"] == "agree":
                     st.info("Waiting for their answer… (details stay private until both say yes)")
+
                     c1, c2 = st.columns(2)
+
                     if c1.button("Withdraw", key=f"wd{m['id']}"):
-                        db.set_entrepreneur_choice(m["id"], "none"); st.rerun()
+                        db.set_entrepreneur_choice(m["id"], "none")
+                        st.rerun()
+
                     if c2.button("⏱ Demo: simulate 24h no reply", key=f"to{m['id']}"):
-                        db.set_helper_choice(m["id"], "expired"); st.rerun()
+                        db.set_helper_choice(m["id"], "expired")
+                        st.rerun()
+
                 else:
                     if st.button("Connect", key=f"cn{m['id']}", type="primary"):
-                        db.set_entrepreneur_choice(m["id"], "agree"); st.rerun()
+                        db.set_entrepreneur_choice(m["id"], "agree")
+                        st.rerun()
 
 # ---------------- helper tab ----------------
 with tab_helper:
@@ -116,8 +164,13 @@ with tab_helper:
                 st.write(f"Your answer: **{m['helper_status']}**")
                 if m["helper_status"] in ("agree", "reject") and st.button("Change my mind", key=f"ch{m['id']}"):
                     db.set_helper_choice(m["id"], "reject" if m["helper_status"] == "agree" else "agree"); st.rerun()
-                if db.contacts_unlocked(m):
-                    st.success(f"Contacts shared. {m['ent_name']}: {m['ent_phone']}")
+                contacts = db.reveal_contacts(m["id"])
+
+                if contacts:
+                    st.success(
+                        f"Contacts shared. {contacts['entrepreneur_name']}: "
+                        f"{contacts['entrepreneur_phone']}"
+                    )
 
     with st.expander("➕ Register as a helper (one time)"):
         with st.form("reg"):
