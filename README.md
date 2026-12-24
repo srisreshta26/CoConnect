@@ -40,3 +40,44 @@ WhatsApp-style UI (Streamlit) -> agent.py -> gemini_client.py -> Gemini API
 ## Demo data
 `data/seed_helpers.json` (13 sample helpers) and `data/test_messages.json` (Suresh, Lakshmi, boutique owner).
 All names, numbers and links are fictional.
+## Project Overview
+
+CoConnect is a GenAI-powered platform designed to help small entrepreneurs discover suitable freelancers, small agencies and local organisations through a simple conversational interface.
+
+Instead of navigating complicated service marketplaces, entrepreneurs can explain their needs naturally in their preferred Indian language.
+
+### Key Features
+
+- **Multilingual conversations:** Understands Indian languages and mixed-language messages.
+- **AI-powered requirement extraction:** Identifies business needs, location and budget.
+- **Smart matching:** Recommends helpers based on relevance, budget and location.
+- **Privacy-first connections:** Contact details are revealed only after mutual consent and the entrepreneur selects one helper.
+- **Helper verification:** Displays verification levels and portfolio information.
+- **Match expiry:** Handles unanswered requests through a 24-hour expiry flow.
+
+### Tech Stack
+
+- Python
+- Streamlit
+- Google Gemini API
+- SQLite
+- Git and GitHub
+
+### My Contribution
+
+**Role: Frontend & Integration Developer**
+
+- Developed and integrated the Streamlit user interface.
+- Built the entrepreneur and helper interaction flows.
+- Integrated the single-helper selection and contact privacy workflow.
+- Connected frontend actions with backend database functions.
+- Tested consent flows, contact visibility and match expiry behaviour.
+
+### Project Links
+
+- **GitHub Repository:** https://github.com/srisreshta26/CoConnect
+- **Live Demo:** Coming soon
+
+### Project Status
+
+Hackathon prototype — actively developed and tested.
