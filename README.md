@@ -1,10 +1,18 @@
-# CoConnect: because growth starts with a conversation
+# CoConnect 🌱
 
-GenAI service that helps small entrepreneurs find the right freelancer, small agency or local organisation,
-entirely through a WhatsApp-style chat. Nothing is shared until **both sides say yes**.
+**A GenAI-powered platform connecting small entrepreneurs with verified freelancers and local organisations.**
 
-This prototype recreates the WhatsApp conversation in Streamlit. The conversation logic (`agent.py`) is
-independent of the UI, so moving to the WhatsApp Business API means connecting a webhook to the same functions.
+🚀 **[LAUNCH LIVE APP](https://coconnect-jecurvqt5t72a6bd7ytkzs.streamlit.app)**
+
+💻 [GitHub Repository](https://github.com/srisreshta26/CoConnect)
+
+---
+
+## Project Overview
+
+CoConnect helps small entrepreneurs discover suitable freelancers, agencies and local organisations through a multilingual, conversational AI experience.
+
+**Privacy first:** Contact details are shared only after mutual consent and the entrepreneur selects a helper.
 
 ## Run it
 ```bash
