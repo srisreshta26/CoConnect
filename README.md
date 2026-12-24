@@ -76,7 +76,7 @@ Instead of navigating complicated service marketplaces, entrepreneurs can explai
 ### Project Links
 
 - **GitHub Repository:** https://github.com/srisreshta26/CoConnect
-- **Live Demo:** Coming soon
+- **Live Demo:** [Launch CoConnect App](https://coconnect-jecurvqt5t72a6bd7ytkzs.streamlit.app)
 
 ### Project Status
 
