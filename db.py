@@ -68,7 +68,12 @@ def get_helper(hid):
 def helper_count():
     with conn() as c:
         return c.execute("SELECT COUNT(*) FROM helpers").fetchone()[0]
-
+def update_helper_embedding(helper_id, embedding):
+    with conn() as c:
+        c.execute(
+            "UPDATE helpers SET embedding=? WHERE id=?",
+            (json.dumps(list(embedding)), helper_id)
+        )
 # ---------- requests & matches ----------
 def create_request(name, phone, state):
     with conn() as c:

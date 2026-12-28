@@ -11,16 +11,41 @@ S = st.session_state
 S.setdefault("history", [])
 S.setdefault("state", agent.new_state())
 S.setdefault("request_id", None)
-
+S.setdefault("match_signature", None)
 def reset_chat():
-    S.history, S.state, S.request_id = [], agent.new_state(), None
+    S.history = []
+    S.state = agent.new_state()
+    S.request_id = None
+    S.match_signature = None
+
 
 def handle_user_text(text, name, phone):
+    # Hide previous suggestions immediately while a new message is processed.
+    S.request_id = None
+    S.match_signature = None
+
     S.history.append({"role": "user", "text": text})
     reply, S.state = agent.run_turn(S.history, S.state)
     S.history.append({"role": "assistant", "text": reply})
-    if S.state.get("ready") and not S.request_id:
-        S.request_id = agent.start_matching(name, phone, S.state)
+
+    if S.state.get("ready") and gc.last_error is None:
+        signature = tuple(
+            S.state.get(key)
+            for key in (
+                "business_type",
+                "real_need",
+                "town",
+                "budget_min",
+                "budget_max",
+                "search_text",
+            )
+        )
+
+        if any(signature):
+            S.request_id = agent.start_matching(name, phone, S.state)
+            S.match_signature = signature
+
+
 
 # ---------------- sidebar ----------------
 with st.sidebar:
@@ -29,20 +54,14 @@ with st.sidebar:
     if gc.MOCK:
         st.warning("Offline demo mode (no GEMINI_API_KEY). Add one in .env for real Gemini.")
     else:
-        st.success(f"Gemini live: {gc.CHAT_MODEL}")
         if gc.last_error:
-            st.error(f"Last API error (fell back to mock): {gc.last_error[:150]}")
+            st.error("Gemini connection failed. Please retry your message.")
+        else:
+            st.success(f"Gemini configured: {gc.CHAT_MODEL}")
     st.subheader("Entrepreneur")
     ent_name = st.text_input("Name", "Suresh")
     ent_phone = st.text_input("Phone (shared only after a double yes)", "+91 90000 22001")
-    st.subheader("Quick test messages")
-    tests = json.load(open("data/test_messages.json", encoding="utf-8"))
-    pick = st.selectbox("Scenario", tests, format_func=lambda t: t["label"])
-    if st.button("▶ Send next message of scenario"):
-        sent = sum(1 for m in S.history if m["role"] == "user")
-        if sent < len(pick["messages"]):
-            handle_user_text(pick["messages"][sent], ent_name, ent_phone)
-            st.rerun()
+
     if st.button("↺ New conversation"):
         reset_chat(); st.rerun()
     if st.button("⚠ Reset whole demo database"):
@@ -65,7 +84,7 @@ with tab_ent:
     if S.state.get("real_need") and S.state.get("ready"):
         st.success(f"💡 What we think you really need: {S.state['real_need']}")
 
-    
+
     if S.request_id:
         # Expire unanswered requests after 24 hours
         db.expire_stale_matches()

@@ -43,21 +43,77 @@ Keep values from the previous state unless the user changed them."""
 
 # ------------------------------------------------------------------ analyze
 def analyze(history, prior_state):
-    """history: list of {"role": "user"|"assistant", "text": str}. Returns dict incl. reply."""
+    """Analyse a conversation without silently pretending an API failure succeeded."""
     global last_error
-    if not MOCK:
-        try:
-            convo = "\n".join(f"{'User' if m['role']=='user' else 'CoConnect'}: {m['text']}" for m in history)
-            prompt = f"Previous state: {json.dumps(prior_state, ensure_ascii=False)}\n\nChat:\n{convo}"
-            resp = _client.models.generate_content(
-                model=CHAT_MODEL, contents=prompt,
-                config=types.GenerateContentConfig(system_instruction=ANALYZE_PROMPT,
-                                                   response_mime_type="application/json",
-                                                   temperature=0.3))
-            return json.loads(re.sub(r"^```json|```$", "", resp.text.strip()).strip())
-        except Exception as e:  # network / quota / parse -> keep the demo alive
-            last_error = repr(e)
-    return _mock_analyze(history, prior_state)
+    last_error = None
+
+    if MOCK:
+        result = _mock_analyze(history, prior_state)
+        result["_source"] = "offline_mock"
+        return result
+
+    try:
+        convo = "\n".join(
+            f"{'User' if m['role'] == 'user' else 'CoConnect'}: {m['text']}"
+            for m in history
+        )
+        prompt = (
+            f"Previous state: {json.dumps(prior_state, ensure_ascii=False)}"
+            f"\n\nChat:\n{convo}"
+        )
+
+        resp = _client.models.generate_content(
+            model=CHAT_MODEL,
+            contents=prompt,
+            config=types.GenerateContentConfig(
+                system_instruction=ANALYZE_PROMPT,
+                response_mime_type="application/json",
+                temperature=0.3
+            )
+        )
+
+        raw = (resp.text or "").strip()
+        raw = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw).strip()
+        data = json.loads(raw)
+
+        if not isinstance(data, dict):
+            raise ValueError("Gemini returned an invalid response.")
+
+        result = dict(prior_state or {})
+
+        for key in STATE_KEYS:
+            value = data.get(key)
+            if key in ("budget_min", "budget_max"):
+                if value is not None:
+                    value = int(value)
+                    if value < 0:
+                        raise ValueError("Invalid negative budget.")
+            elif value is not None and not isinstance(value, str):
+                raise ValueError(f"Invalid value for {key}.")
+            result[key] = value
+
+        result["reply"] = data.get("reply")
+        if not isinstance(result["reply"], str) or not result["reply"].strip():
+            raise ValueError("Gemini did not provide a valid reply.")
+
+        # A model's ready flag alone is not enough to start matching.
+        result["ready"] = (
+            data.get("ready") is True
+            and bool(result.get("real_need"))
+            and bool(result.get("town"))
+            and result.get("budget_max") is not None
+        )
+        result["_source"] = "live_gemini"
+        return result
+
+    except Exception as e:
+        last_error = repr(e)
+        return {
+            **(prior_state or {}),
+            "reply": "I'm having trouble connecting right now. Please try sending that message again in a moment.",
+            "ready": False,
+            "_source": "api_error"
+        }
 
 # ------------------------------------------------------------------ embeddings
 def embed(text):
