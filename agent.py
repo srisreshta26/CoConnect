@@ -10,18 +10,42 @@ def new_state():
 
 def run_turn(history, state):
     out = gc.analyze(history, state)
+
+    # Never merge incomplete or failed AI extraction into the saved state.
+    if out.get("_source") == "api_error":
+        merged = dict(state)
+        merged["ready"] = False
+        return out.get("reply", "Please try again."), merged
+
     merged = dict(state)
     for k in gc.STATE_KEYS + ["ready"]:
-        if out.get(k) is not None:
+        if k in out:
             merged[k] = out[k]
+
     return out.get("reply", ""), merged
 
 def start_matching(name, phone, state, top_k=5):
     request_id = db.create_request(name, phone, state)
     query = state.get("search_text") or state.get("real_need") or state.get("stated_request") or ""
-    ranked = matching.rank(state, gc.embed(query), db.all_helpers(), top_k)
-    reasons = gc.explain_matches(state, [h for h, _ in ranked])
-    db.create_matches(request_id, [(h["id"], s, r) for (h, s), r in zip(ranked, reasons)])
+
+    ranked = matching.rank(
+        state,
+        gc.embed(query),
+        db.all_helpers(),
+        top_k
+    )
+
+    results = []
+
+    for helper, score in ranked:
+        reason = (
+            f"{helper['service']} in {helper['town']}, "
+            f"within ₹{helper['price_min']:,}-₹{helper['price_max']:,}, "
+            f"speaks {helper['languages']}."
+        )
+        results.append((helper["id"], score, reason))
+
+    db.create_matches(request_id, results)
     return request_id
 
 def helper_brief(request_state):
