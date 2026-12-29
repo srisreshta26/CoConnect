@@ -1,4 +1,4 @@
-google-genai
+streamlit>=1.40
+google-genai>=1.0
+numpy
 python-dotenv
-pydantic
-pip install -r requirements.txt
