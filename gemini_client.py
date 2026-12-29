@@ -175,7 +175,8 @@ def _detect_language(t):
     return "English"
 
 def _mock_analyze(history, prior):
-    text = " ".join(m["text"] for m in history if m["role"] == "user")
+    user_messages = [m["text"].strip() for m in history if m["role"] == "user"]
+    text = " ".join(user_messages)
     low = text.lower()
     out = dict(prior or {})
     out["language"] = _detect_language(history[0]["text"]) if history else "English"
@@ -184,8 +185,24 @@ def _mock_analyze(history, prior):
         if any(w in low or w in text for w in words):
             out["need_category"] = cat; break
     out["need_category"] = out.get("need_category") or "other"
-    for t in _TOWNS:
-        if t.lower() in low: out["town"] = t
+    last_assistant = next(
+        (m["text"] for m in reversed(history) if m["role"] == "assistant"),
+        ""
+    )
+
+    if user_messages and "which town" in last_assistant.lower():
+        candidate = user_messages[-1].strip()
+        aliases = {
+            "huballi": "Hubballi",
+            "hubli": "Hubballi",
+            "munnekolala": "Munnekollal",
+        }
+        if candidate and len(candidate) <= 80:
+            out["town"] = aliases.get(candidate.lower(), candidate.title())
+    else:
+        for t in _TOWNS:
+            if t.lower() in low:
+                out["town"] = t
     if "repair" in low: out["business_type"] = "repair shop"
     elif "bakery" in low or "ಬೇಕರಿ" in text: out["business_type"] = "bakery"
     elif "boutique" in low: out["business_type"] = "boutique"
