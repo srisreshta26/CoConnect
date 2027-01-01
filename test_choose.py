@@ -1,4 +1,6 @@
-import db
+import agent, db
+db.init_db()
+agent.seed_if_empty()
 
 rid = db.create_request("Test Shop", "+91 90000 00000", {})
 db.create_matches(rid, [(1, 0.9, "test"), (2, 0.8, "test")])

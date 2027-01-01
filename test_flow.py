@@ -1,4 +1,6 @@
-import db
+import agent, db
+db.init_db()
+agent.seed_if_empty()
 
 db.init_db()
 hs = db.all_helpers()[:3]
